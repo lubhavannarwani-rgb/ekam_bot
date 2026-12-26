@@ -683,6 +683,32 @@ def execute_sql(query, db_url, schema):
             "SET LOCAL statement_timeout = '5000ms'"
         )
 
+        # 1. Check database connection information
+        db_info = conn.execute("""
+            SELECT
+                current_database(),
+                current_user,
+                current_schema(),
+                current_setting('search_path')
+        """).fetchone()
+
+        print("Database Information:", db_info)
+
+        # 2. Check customers table without schema
+        count_default = conn.execute(
+            "SELECT COUNT(*) FROM customers"
+        ).fetchone()
+
+        print("customers count:", count_default[0])
+
+        # 3. Check customers table in public schema
+        count_public = conn.execute(
+            "SELECT COUNT(*) FROM public.customers"
+        ).fetchone()
+
+        print("public.customers count:", count_public[0])
+
+        # 4. Execute generated SQL
         cursor = conn.execute(safe_query)
 
         if cursor.description is None:
@@ -707,8 +733,6 @@ def execute_sql(query, db_url, schema):
         print("========== END SQL DEBUG ==========\n")
 
         return results
-
-
 
 # =====================================================
 # STEP 14: GENERATE NATURAL LANGUAGE ANSWER
