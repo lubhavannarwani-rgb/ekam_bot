@@ -1,158 +1,58 @@
 # Ekam AI – Natural Language Database Assistant
 
-Ekam AI is an AI-powered PostgreSQL assistant that allows users to interact with their databases using natural language instead of writing SQL queries manually.
-
-Users can ask questions in simple English, and the system generates SQL, validates it, executes it safely, and returns understandable answers. Requests requiring human assistance are transferred through a handoff mechanism.
+Ekam AI is a FastAPI-based application that allows users to interact with PostgreSQL databases using natural language. It converts questions into SQL, validates queries, executes them safely, and generates understandable answers using Google Gemini.
 
 ## Features
 
-- **Dynamic Database Connection:** Connects to PostgreSQL databases at runtime.
-- **Automatic Schema Discovery:** Discovers tables, columns, data types, primary keys, and foreign keys.
-- **Natural Language to SQL:** Converts user questions into SQL using Google Gemini.
-- **SQL Validation:** Validates generated SQL and blocks unsafe database operations.
-- **Read-Only Execution:** Executes queries in read-only transactions.
-- **Conversation Sessions:** Maintains conversation history using session IDs.
-- **Human Handoff:** Transfers sensitive, ambiguous, or unsupported requests to human support.
-- **FastAPI Backend:** Provides REST APIs for database connection and chat.
+- **Dynamic Database Connection:** Connect to PostgreSQL databases at runtime.
+- **Schema Discovery:** Automatically discovers tables, columns, primary keys and foreign keys.
+- **Natural Language to SQL:** Converts user questions into SQL queries using Gemini.
+- **SQL Validation:** Uses SQLGlot to validate queries and restrict unsafe operations.
+- **Read-Only Execution:** Executes database queries in read-only transactions.
+- **Conversation History:** Supports session-based follow-up questions.
+- **Human Handoff:** Escalates sensitive and unsupported requests.
 
 ## Tech Stack
 
-- Python
-- FastAPI
-- PostgreSQL
-- Google Gemini API
-- SQLGlot
-- Psycopg
-- Uvicorn
-- python-dotenv
+Python, FastAPI, PostgreSQL, Google Gemini API, SQLGlot, Psycopg, Uvicorn and UV.
 
-## Project Structure
-
-```text
-Ekam_bot/
-│
-├── main.py
-├── schema_discovery.py
-├── sql_generator.py
-├── load_data.py
-├── check_setup.py
-├── pyproject.toml
-├── uv.lock
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-## Installation and Setup
-
-### 1. Clone the repository
+## Installation
 
 ```bash
 git clone https://github.com/lubhavannarwani-rgb/ekam_bot.git
 cd ekam_bot
-
-### 2. Install dependencies
-
-```bash
 uv sync
 ```
 
-### 3. Configure environment variables
+Create a `.env` file using `.env.example` and configure your API credentials and local practice database.
 
-Create a `.env` file:
-
-```env
-LLM_API_KEY=your_gemini_api_key
-LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-LLM_MODEL=your_supported_gemini_model
-DATABASE_URL=your_practice_database_url
-ALLOWED_DB_HOSTS=
-```
-
-Never commit API keys or database credentials.
-
-### 4. Run the application
+## Run Locally
 
 ```bash
 uv run uvicorn main:app --reload
 ```
 
-Application URL:
-
-```text
-http://127.0.0.1:8000
-```
-
-API documentation:
-
-```text
-http://127.0.0.1:8000/docs
-```
+API documentation: `http://127.0.0.1:8000/docs`
 
 ## API Endpoints
 
-### 1. Connect Database
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/connect` | Connect database and discover schema |
+| POST | `/chat` | Ask database questions |
 
-**POST** `/connect`
+## Configuration
 
-Request:
+Required: `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`.
 
-```json
-{
-  "db_url": "postgresql://username:password@localhost:5432/database_name"
-}
-```
-
-Response:
-
-```json
-{
-  "source_id": "generated-source-id",
-  "message": "Database connected successfully"
-}
-```
-
-### 2. Chat with Database
-
-**POST** `/chat`
-
-Request:
-
-```json
-{
-  "source_id": "generated-source-id",
-  "session_id": "user-session-01",
-  "message": "Show the total number of customers."
-}
-```
-
-Response:
-
-```json
-{
-  "answer": "The total number of customers is 700.",
-  "handoff": false
-}
-```
+`DATABASE_URL` is used by the local setup checker. `ALLOWED_DB_HOSTS` is optional.
 
 ## Security
 
-- SQL queries are validated before execution.
-- Database transactions are configured as read-only.
-- Unsafe SQL operations are blocked.
-- Sensitive data requests can be transferred to human support.
-- Database credentials and API keys must be kept private.
+Use read-only database credentials. Never commit `.env` or expose API keys. Additional security hardening is required before production use.
 
-**Important:** Use a database account with only the necessary read permissions. This project is a prototype and requires additional security hardening before production use.
+## Project Links
 
-## Deployment
-
-Deployment URL: **[Add your deployed API URL here]**
-
-API Documentation: **[Add your deployed /docs URL here]**
-
-Demo Video: **[Add your demo video link here]**
-
-## Author
-
-Developed as part of the Ekam AI Build Sprint.
+- **GitHub:** https://github.com/lubhavannarwani-rgb/ekam_bot
+- **Live API:** Add after deployment.
+- **Demo Video:** Add after recording.
