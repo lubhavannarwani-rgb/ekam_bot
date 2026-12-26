@@ -627,7 +627,11 @@ def validate_sql(query, schema):
 
 def execute_sql(query, db_url, schema):
 
+    print("\n========== SQL EXECUTION DEBUG ==========")
+    print("Generated SQL:", query)
+
     if not validate_sql(query, schema):
+        print("SQL validation failed!")
         raise ValueError("SQL query failed validation.")
 
     parsed_query = sqlglot.parse_one(
@@ -638,11 +642,9 @@ def execute_sql(query, db_url, schema):
     limit_node = parsed_query.args.get("limit")
 
     if limit_node is None:
-
         parsed_query = parsed_query.limit(MAX_RESULT_ROWS)
 
     else:
-
         limit_expression = limit_node.expression
 
         if not isinstance(limit_expression, exp.Literal):
@@ -659,7 +661,6 @@ def execute_sql(query, db_url, schema):
             raise ValueError("LIMIT must be positive.")
 
         if limit_value > MAX_RESULT_ROWS:
-
             parsed_query.set(
                 "limit",
                 exp.Limit(
@@ -668,6 +669,8 @@ def execute_sql(query, db_url, schema):
             )
 
     safe_query = parsed_query.sql(dialect="postgres")
+
+    print("Safe SQL:", safe_query)
 
     with psycopg.connect(
         db_url,
@@ -697,7 +700,14 @@ def execute_sql(query, db_url, schema):
             for row in rows
         ]
 
+        print("Column Names:", column_names)
+        print("SQL Results:", results)
+        print("Total Rows Returned:", len(results))
+
+        print("========== END SQL DEBUG ==========\n")
+
         return results
+
 
 
 # =====================================================
