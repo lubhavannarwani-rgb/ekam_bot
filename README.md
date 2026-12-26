@@ -38,7 +38,7 @@ Ekam_bot/
 ├── check_setup.py
 ├── pyproject.toml
 ├── uv.lock
-├── .env
+├── .env.example
 ├── .gitignore
 └── README.md
 ```
@@ -48,9 +48,8 @@ Ekam_bot/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Ekam_bot
-```
+git clone https://github.com/lubhavannarwani-rgb/ekam_bot.git
+cd ekam_bot
 
 ### 2. Install dependencies
 
@@ -66,6 +65,7 @@ Create a `.env` file:
 LLM_API_KEY=your_gemini_api_key
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 LLM_MODEL=your_supported_gemini_model
+DATABASE_URL=your_practice_database_url
 ALLOWED_DB_HOSTS=
 ```
 
