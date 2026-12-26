@@ -1,0 +1,158 @@
+{
+    "customers": {
+        "columns": {
+            "customer_id": "bigint",
+            "full_name": "text",
+            "city": "text",
+            "mobile": "bigint",
+            "member_since": "timestamp without time zone",
+            "loyalty_tier": "text"
+        },
+        "primary_keys": [
+            "customer_id"
+        ],
+        "foreign_keys": []
+    },
+    "order_items": {
+        "columns": {
+            "line_id": "bigint",
+            "order_id": "bigint",
+            "variant_id": "bigint",
+            "qty": "bigint",
+            "unit_price": "bigint"
+        },
+        "primary_keys": [
+            "line_id"
+        ],
+        "foreign_keys": [
+            {
+                "column": "order_id",
+                "references_table": "orders",
+                "references_column": "order_id"
+            },
+            {
+                "column": "variant_id",
+                "references_table": "variants",
+                "references_column": "variant_id"
+            }
+        ]
+    },
+    "orders": {
+        "columns": {
+            "order_id": "bigint",
+            "customer_id": "bigint",
+            "store_id": "bigint",
+            "order_date": "timestamp without time zone",
+            "status": "text",
+            "promised_delivery": "timestamp without time zone",
+            "delivered_on": "timestamp without time zone",
+            "payment_mode": "text",
+            "order_total": "bigint"
+        },
+        "primary_keys": [
+            "order_id"
+        ],
+        "foreign_keys": [
+            {
+                "column": "customer_id",
+                "references_table": "customers",
+                "references_column": "customer_id"
+            },
+            {
+                "column": "store_id",
+                "references_table": "stores",
+                "references_column": "store_id"
+            }
+        ]
+    },
+    "policies": {
+        "columns": {
+            "policy_key": "text",
+            "policy_text": "text"
+        },
+        "primary_keys": [
+            "policy_key"
+        ],
+        "foreign_keys": []
+    },
+    "products": {
+        "columns": {
+            "product_id": "bigint",
+            "product_name": "text",
+            "category": "text",
+            "material": "text",
+            "warranty_months": "bigint",
+            "assembly_included": "boolean",
+            "status": "text",
+            "launched_on": "timestamp without time zone"
+        },
+        "primary_keys": [
+            "product_id"
+        ],
+        "foreign_keys": []
+    },
+    "stock": {
+        "columns": {
+            "store_id": "bigint",
+            "variant_id": "bigint",
+            "qty_available": "bigint",
+            "last_restocked_on": "timestamp without time zone"
+        },
+        "primary_keys": [
+            "store_id",
+            "variant_id"
+        ],
+        "foreign_keys": [
+            {
+                "column": "store_id",
+                "references_table": "stores",
+                "references_column": "store_id"
+            },
+            {
+                "column": "variant_id",
+                "references_table": "variants",
+                "references_column": "variant_id"
+            }
+        ]
+    },
+    "stores": {
+        "columns": {
+            "store_id": "bigint",
+            "store_name": "text",
+            "city": "text",
+            "state": "text",
+            "opened_on": "timestamp without time zone",
+            "opens_at": "text",
+            "closes_at": "text",
+            "weekly_off": "text",
+            "phone": "text",
+            "has_experience_zone": "boolean"
+        },
+        "primary_keys": [
+            "store_id"
+        ],
+        "foreign_keys": []
+    },
+    "variants": {
+        "columns": {
+            "variant_id": "bigint",
+            "product_id": "bigint",
+            "sku": "text",
+            "size": "text",
+            "colour": "text",
+            "mrp": "bigint",
+            "sale_price": "bigint",
+            "is_sellable": "boolean"
+        },
+        "primary_keys": [
+            "variant_id"
+        ],
+        "foreign_keys": [
+            {
+                "column": "product_id",
+                "references_table": "products",
+                "references_column": "product_id"
+            }
+        ]
+    }
+}

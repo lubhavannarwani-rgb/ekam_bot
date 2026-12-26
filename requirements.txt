@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+psycopg[binary]
+openai
+python-dotenv
+pandas
+openpyxl
+requests
+google-genai
+sqlglot

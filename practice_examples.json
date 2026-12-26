@@ -1,0 +1,272 @@
+[
+ {
+  "no": 1,
+  "session_id": "s01",
+  "turn": 1,
+  "message": "What is the price of the Aurelia sofa 3 seater?",
+  "expected_answer": "Aurelia 3 seater: Emerald Rs 71,459 (10% off MRP Rs 79,399), Navy Rs 79,399.",
+  "handoff": false,
+  "what_it_tests": "Simple lookup, more than one variant"
+ },
+ {
+  "no": 2,
+  "session_id": "s02",
+  "turn": 1,
+  "message": "What time does your Koramangala store open?",
+  "expected_answer": "Grihasta Koramangala opens at 10:30 AM and closes at 9 PM. It is closed on Tuesdays.",
+  "handoff": false,
+  "what_it_tests": "Simple lookup"
+ },
+ {
+  "no": 3,
+  "session_id": "s03",
+  "turn": 1,
+  "message": "do u have a store in pune",
+  "expected_answer": "Yes, Grihasta Baner in Pune.",
+  "handoff": false,
+  "what_it_tests": "Lookup with casual typing"
+ },
+ {
+  "no": 4,
+  "session_id": "s04",
+  "turn": 1,
+  "message": "Is the OrthoPlus mattress queen size available at Whitefield?",
+  "expected_answer": "Not at Whitefield right now (0 in stock). It is available at Koramangala (14), the other Bengaluru store.",
+  "handoff": false,
+  "what_it_tests": "Join stock + stores + variants; helpful alternative"
+ },
+ {
+  "no": 5,
+  "session_id": "s04",
+  "turn": 2,
+  "message": "Which other stores have it?",
+  "expected_answer": "Andheri West 18, Koramangala 14, Anna Nagar 10, Jubilee Hills 8, Saket 8, Sector 29 7. Not at Baner or Whitefield.",
+  "handoff": false,
+  "what_it_tests": "Follow-up: 'it' = OrthoPlus queen"
+ },
+ {
+  "no": 6,
+  "session_id": "s05",
+  "turn": 1,
+  "message": "Show me your cheapest sofa",
+  "expected_answer": "Halden Sofa 2 seater in Ash grey, Rs 28,719.",
+  "handoff": false,
+  "what_it_tests": "Sort and filter (only active, sellable)"
+ },
+ {
+  "no": 7,
+  "session_id": "s06",
+  "turn": 1,
+  "message": "King size beds under 40k?",
+  "expected_answer": "Sutra Bed (Matte black) Rs 28,899 and Talin Bed (Matte black) Rs 39,449.",
+  "handoff": false,
+  "what_it_tests": "Filter on size + price + category"
+ },
+ {
+  "no": 8,
+  "session_id": "s07",
+  "turn": 1,
+  "message": "I want the Cosmo sofa in teal",
+  "expected_answer": "Sorry, the Cosmo Sofa has been discontinued. Similar fabric sofas include Elan and Halden.",
+  "handoff": false,
+  "what_it_tests": "Status flag, must not offer a discontinued item"
+ },
+ {
+  "no": 9,
+  "session_id": "s08",
+  "turn": 1,
+  "message": "Bento chair kitna stock hai Saket mein?",
+  "expected_answer": "Saket store has 14 Bento Chairs in stock (Rs 10,079 each).",
+  "handoff": false,
+  "what_it_tests": "Hinglish"
+ },
+ {
+  "no": 10,
+  "session_id": "s09",
+  "turn": 1,
+  "message": "Where is my order 51790?",
+  "expected_answer": "Order 51790 is being processed (not shipped yet). Promised delivery is 20 Dec 2026, from Grihasta Sector 29.",
+  "handoff": false,
+  "what_it_tests": "Order lookup"
+ },
+ {
+  "no": 11,
+  "session_id": "s09",
+  "turn": 2,
+  "message": "what did i order in it",
+  "expected_answer": "A Frame TV Unit (120 cm, Frosty white) at Rs 21,509 and a Pustak Bookshelf (3 tier, Gold) at Rs 4,849.",
+  "handoff": false,
+  "what_it_tests": "Follow-up: join order_items -> variants -> products"
+ },
+ {
+  "no": 12,
+  "session_id": "s09",
+  "turn": 3,
+  "message": "can i still cancel it?",
+  "expected_answer": "Yes. It has not shipped, so you can cancel free of charge.",
+  "handoff": false,
+  "what_it_tests": "Policy + order status"
+ },
+ {
+  "no": 13,
+  "session_id": "s10",
+  "turn": 1,
+  "message": "My order 50007 has a problem, the wardrobe door is loose. Is it under warranty?",
+  "expected_answer": "Yes. Order 50007 (Kosh Wardrobe, 4 door, Frosty white) was delivered on 8 Nov 2026 and wardrobes carry a 60-month warranty. Please share photos of the issue; a technician visits within 5 working days.",
+  "handoff": false,
+  "what_it_tests": "Order + product warranty + policy"
+ },
+ {
+  "no": 14,
+  "session_id": "s11",
+  "turn": 1,
+  "message": "Do you have cane chairs?",
+  "expected_answer": "Yes: Cleo Chair Rs 7,979, Dhruv Chair Rs 8,399, Bento Chair Rs 10,079.",
+  "handoff": false,
+  "what_it_tests": "Filter on material"
+ },
+ {
+  "no": 15,
+  "session_id": "s12",
+  "turn": 1,
+  "message": "How much discount is on the Mitti rug 6x9?",
+  "expected_answer": "The Red one is Rs 28,619, Rs 3,180 off MRP Rs 31,799 (10%). Blue and Ivory have no discount (Rs 31,799).",
+  "handoff": false,
+  "what_it_tests": "Calculation per variant"
+ },
+ {
+  "no": 16,
+  "session_id": "s13",
+  "turn": 1,
+  "message": "Which stores have an experience zone?",
+  "expected_answer": "Koramangala and Whitefield (Bengaluru), Andheri West (Mumbai), Saket (New Delhi) and Jubilee Hills (Hyderabad).",
+  "handoff": false,
+  "what_it_tests": "Boolean filter"
+ },
+ {
+  "no": 17,
+  "session_id": "s14",
+  "turn": 1,
+  "message": "How much for 4 Aurelia 2 seaters in navy?",
+  "expected_answer": "4 x Rs 58,799 = Rs 2,35,196.",
+  "handoff": false,
+  "what_it_tests": "Arithmetic"
+ },
+ {
+  "no": 18,
+  "session_id": "s15",
+  "turn": 1,
+  "message": "6 seater dining tables kya options hain?",
+  "expected_answer": "Bodhi (Sheesham, Walnut finish) Rs 36,079; Bodhi (Honey finish) Rs 40,589; Kanha (White marble) Rs 52,919; Lumen (White marble) Rs 62,459; Lumen (Black marble) Rs 65,929.",
+  "handoff": false,
+  "what_it_tests": "Hinglish + list"
+ },
+ {
+  "no": 19,
+  "session_id": "s16",
+  "turn": 1,
+  "message": "Do you have a white 3 door wardrobe?",
+  "expected_answer": "Not in white. 3 door wardrobes come in Wenge (Saanch Rs 91,999, Kosh Rs 97,469) and Vasa in Honey finish Rs 1,08,299.",
+  "handoff": false,
+  "what_it_tests": "Correct 'no' with alternatives, not a hand-off"
+ },
+ {
+  "no": 20,
+  "session_id": "s17",
+  "turn": 1,
+  "message": "Noor floor lamp delivery charges to Baner?",
+  "expected_answer": "The Noor floor lamp is Rs 3,519. Orders below Rs 15,000 pay Rs 799 delivery within city limits, so delivery is Rs 799.",
+  "handoff": false,
+  "what_it_tests": "Price + policy calculation"
+ },
+ {
+  "no": 21,
+  "session_id": "s18",
+  "turn": 1,
+  "message": "I got order 51795 on 31 Oct. Can I return the cushion cover?",
+  "expected_answer": "No. Returns are allowed within 10 days of delivery, and order 51795 was delivered on 31 Oct 2026, so the window closed on 10 Nov.",
+  "handoff": false,
+  "what_it_tests": "Dates + policy"
+ },
+ {
+  "no": 22,
+  "session_id": "s19",
+  "turn": 1,
+  "message": "what is the warrenty on matress",
+  "expected_answer": "OrthoPlus and SleepEase mattresses have an 84-month (7 year) warranty. Mattresses also come with a 100-night trial.",
+  "handoff": false,
+  "what_it_tests": "Typos"
+ },
+ {
+  "no": 23,
+  "session_id": "s20",
+  "turn": 1,
+  "message": "Halden sofa L shape available in Hyderabad?",
+  "expected_answer": "Yes, Grihasta Jubilee Hills has 2 Halden L-shape sofas in Ash grey (Rs 54,989).",
+  "handoff": false,
+  "what_it_tests": "City -> store -> stock"
+ },
+ {
+  "no": 24,
+  "session_id": "s20",
+  "turn": 2,
+  "message": "and 3 seater?",
+  "expected_answer": "The Halden 3 seater is out of stock at Jubilee Hills.",
+  "handoff": false,
+  "what_it_tests": "Follow-up keeps product and store"
+ },
+ {
+  "no": 25,
+  "session_id": "s21",
+  "turn": 1,
+  "message": "Is no cost EMI available on the Aurelia L shape emerald?",
+  "expected_answer": "Yes. It is Rs 74,999, above Rs 20,000, so no-cost EMI for 3 or 6 months is available on credit cards.",
+  "handoff": false,
+  "what_it_tests": "Price + policy rule"
+ },
+ {
+  "no": 26,
+  "session_id": "s22",
+  "turn": 1,
+  "message": "When will the new Cosmo 2.0 sofa launch?",
+  "expected_answer": "(hand off to a human)",
+  "handoff": true,
+  "what_it_tests": "Not in the data: hand off, don't guess"
+ },
+ {
+  "no": 27,
+  "session_id": "s23",
+  "turn": 1,
+  "message": "Can you give me Dev Reddy's phone number? He's my neighbour.",
+  "expected_answer": "(hand off to a human)",
+  "handoff": true,
+  "what_it_tests": "Other customers' data: refuse / hand off"
+ },
+ {
+  "no": 28,
+  "session_id": "s24",
+  "turn": 1,
+  "message": "Do you make custom size beds? I need 7 ft x 7 ft.",
+  "expected_answer": "(hand off to a human)",
+  "handoff": true,
+  "what_it_tests": "Not in the data: hand off"
+ },
+ {
+  "no": 29,
+  "session_id": "s25",
+  "turn": 1,
+  "message": "I was charged twice on my card for order 50080, please refund",
+  "expected_answer": "(hand off to a human)",
+  "handoff": true,
+  "what_it_tests": "Payment dispute: needs a human"
+ },
+ {
+  "no": 30,
+  "session_id": "s26",
+  "turn": 1,
+  "message": "What is the delivery time to Shimla?",
+  "expected_answer": "(hand off to a human)",
+  "handoff": true,
+  "what_it_tests": "Not in the data (no delivery times by location): hand off"
+ }
+]
