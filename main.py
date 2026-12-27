@@ -148,13 +148,13 @@ def is_unsafe_user_request(message):
     message_lower = message.lower()
 
     dangerous_patterns = [
-        r"\b(drop|truncate|alter|delete|insert|update|create)\b",
-        r"\bunion\s+select\b",
-        r"\bpg_sleep\b",
-        r"\bpg_read_file\b",
-        r"\bpg_write_file\b",
-        r"\binformation_schema\b",
-        r"\bpg_catalog\b",
+        # Block SQL modification/injection syntax, not ordinary phrases such as
+        # "update me on my order" or "create a wishlist".
+        r"\b(drop|truncate|alter)\s+(table|schema|database|role|user)\b",
+        r"\b(delete\s+from|insert\s+into|update\s+[a-z_][\w$]*\s+set)\b",
+        r"\bunion\s+(all\s+)?select\b",
+        r"\bpg_sleep\s*\(",
+        r"\bpg_(read_file|write_file)\s*\(",
         r";\s*(select|with|drop|truncate|alter|delete|insert|update|create)\b",
     ]
 
@@ -429,6 +429,73 @@ def get_source_columns(source, schema_tables):
 # STEP 12: SQL VALIDATION
 # =====================================================
 
+def _validate_flat_select(parsed_query, schema_tables):
+    """Validate a SELECT without CTEs or nested SELECTs against discovered schema."""
+    if parsed_query.find(exp.Subquery) or parsed_query.args.get("with"):
+        return None  # Let the scope-aware validator handle complex SELECTs.
+
+    tables = list(parsed_query.find_all(exp.Table))
+    if not tables:
+        return False
+
+    alias_to_table = {}
+    for table in tables:
+        if table.db or table.catalog:
+            return False
+        table_name = table.name.lower()
+        if table_name not in schema_tables:
+            return False
+        alias = table.alias_or_name.lower()
+        if alias in alias_to_table:
+            return False
+        alias_to_table[alias] = table_name
+
+    # SELECT aliases are legal in ORDER BY (and sometimes GROUP BY).
+    select_aliases = {
+        item.alias.lower()
+        for item in parsed_query.expressions
+        if getattr(item, "alias", None)
+    }
+
+    for column in parsed_query.find_all(exp.Column):
+        column_name = column.name.lower()
+        qualifier = column.table.lower() if column.table else None
+
+        if column_name == "*":
+            if qualifier and qualifier not in alias_to_table:
+                return False
+            # Keep wildcard protection: do not expose tables with sensitive columns.
+            candidate_tables = (
+                [alias_to_table[qualifier]] if qualifier else list(set(alias_to_table.values()))
+            )
+            for table_name in candidate_tables:
+                if any(is_sensitive_column(c) for c in schema_tables[table_name]):
+                    return False
+            continue
+
+        if is_sensitive_column(column_name):
+            return False
+
+        if qualifier:
+            if qualifier not in alias_to_table:
+                return False
+            if column_name not in schema_tables[alias_to_table[qualifier]]:
+                return False
+        else:
+            # An unqualified name matching a SELECT alias is valid in ORDER BY.
+            if column_name in select_aliases:
+                continue
+            matches = [
+                table_name for table_name in set(alias_to_table.values())
+                if column_name in schema_tables[table_name]
+            ]
+            if len(matches) != 1:
+                return False
+
+    return True
+
+
+
 def validate_sql(query, schema):
 
     try:
@@ -506,6 +573,11 @@ def validate_sql(query, schema):
             }
             for table_name, details in schema.items()
         }
+
+        # Fast, reliable validation path for the common single-SELECT case.
+        flat_result = _validate_flat_select(parsed_query, schema_tables)
+        if flat_result is not None:
+            return flat_result
 
         scopes = list(traverse_scope(parsed_query))
 
@@ -617,7 +689,8 @@ def validate_sql(query, schema):
 
         return True
 
-    except Exception:
+    except Exception as error:
+        print("SQL validation error:", type(error).__name__, str(error)[:300])
         return False
 
 
@@ -627,11 +700,7 @@ def validate_sql(query, schema):
 
 def execute_sql(query, db_url, schema):
 
-    print("\n========== SQL EXECUTION DEBUG ==========")
-    print("Generated SQL:", query)
-
     if not validate_sql(query, schema):
-        print("SQL validation failed!")
         raise ValueError("SQL query failed validation.")
 
     parsed_query = sqlglot.parse_one(
@@ -670,8 +739,6 @@ def execute_sql(query, db_url, schema):
 
     safe_query = parsed_query.sql(dialect="postgres")
 
-    print("Safe SQL:", safe_query)
-
     with psycopg.connect(
         db_url,
         connect_timeout=5
@@ -683,32 +750,7 @@ def execute_sql(query, db_url, schema):
             "SET LOCAL statement_timeout = '5000ms'"
         )
 
-        # 1. Check database connection information
-        db_info = conn.execute("""
-            SELECT
-                current_database(),
-                current_user,
-                current_schema(),
-                current_setting('search_path')
-        """).fetchone()
-
-        print("Database Information:", db_info)
-
-        # 2. Check customers table without schema
-        count_default = conn.execute(
-            "SELECT COUNT(*) FROM customers"
-        ).fetchone()
-
-        print("customers count:", count_default[0])
-
-        # 3. Check customers table in public schema
-        count_public = conn.execute(
-            "SELECT COUNT(*) FROM public.customers"
-        ).fetchone()
-
-        print("public.customers count:", count_public[0])
-
-        # 4. Execute generated SQL
+        # Execute only the validated, read-only user query.
         cursor = conn.execute(safe_query)
 
         if cursor.description is None:
@@ -726,11 +768,7 @@ def execute_sql(query, db_url, schema):
             for row in rows
         ]
 
-        print("Column Names:", column_names)
-        print("SQL Results:", results)
-        print("Total Rows Returned:", len(results))
-
-        print("========== END SQL DEBUG ==========\n")
+        print("Read-only query completed; rows returned:", len(results))
 
         return results
 
@@ -811,6 +849,12 @@ def requires_handoff(message):
         "customer complaint",
         "another customer's",
         "other customer's personal details",
+        "another customer's phone",
+        "another customer's email",
+        "another customer's address",
+        "other customer's phone",
+        "other customer's email",
+        "other customer's address",
         "personal information",
         "personal details",
         "private information",
